@@ -121,12 +121,35 @@
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:70}
   .toast.show{opacity:1;transform:translateX(-50%)}
 
+  /* 문의하기 */
+  .head-actions{display:flex;gap:8px;align-items:center}
+  .inq-btn{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px}
+  .inq-btn:hover{background:#eef2f8}
+  .fab{position:fixed;right:22px;bottom:22px;z-index:30;background:var(--accent);color:#1b1f27;font-weight:800;font-size:15px;padding:14px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(20,50,92,.25);display:flex;align-items:center;gap:8px}
+  .fab:hover{transform:translateY(-2px)}
+  .fab svg{width:18px;height:18px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .req{color:#c0392b;margin-left:2px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .counter{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+  .err{font-size:12px;color:#c0392b;margin-top:4px;display:none}
+  .field.invalid input,.field.invalid textarea,.field.invalid select{border-color:#c0392b}
+  .field.invalid .err{display:block}
+  .mail-note{display:flex;gap:8px;background:#eef6f1;color:#245e3f;border-radius:8px;padding:10px 12px;font-size:13px;margin-top:14px}
+  .receipt{background:#f6f7fa;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font-size:14px;margin:16px 0}
+  .receipt div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .receipt span{color:var(--muted)}
+  .btn[disabled]{opacity:.6;cursor:wait}
+
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr}
     .hero h1{font-size:30px}
     .menu{display:none}
     .why-grid{grid-template-columns:1fr 1fr}
     footer .f-grid{grid-template-columns:1fr}
+    .row2{grid-template-columns:1fr}
+    .inq-btn{display:none}
+    .fab{right:14px;bottom:14px;padding:12px 16px}
   }
 </style>
 </head>
@@ -146,7 +169,10 @@
       <a href="#faq">자주 묻는 질문</a>
       <a href="#contact">고객센터</a>
     </nav>
-    <button class="cart-btn" onclick="openCart()">장바구니 <span class="badge" id="badge">0</span></button>
+    <div class="head-actions">
+      <button class="inq-btn" onclick="openInquiry()">문의하기</button>
+      <button class="cart-btn" onclick="openCart()">장바구니 <span class="badge" id="badge">0</span></button>
+    </div>
   </div>
 </header>
 
@@ -158,7 +184,7 @@
       <p>국비지원 과정부터 해외취업 연수, 창업 과정, 학위 과정까지 필요한 교육을 온라인으로 바로 신청하세요.</p>
       <div class="cta">
         <a href="#products" class="btn btn-accent">교육상품 보기</a>
-        <a href="#contact" class="btn btn-ghost">상담 신청</a>
+        <button type="button" class="btn btn-ghost" onclick="openInquiry()">문의하기</button>
       </div>
     </div>
     <div class="stats">
@@ -215,7 +241,8 @@
     <div>
       <b>고객센터</b><br>
       전화 <span class="ph">02-000-0000</span> · 이메일 <span class="ph">help@example.org</span><br>
-      운영시간 평일 09:00–18:00 (주말·공휴일 휴무)<br><br>
+      운영시간 평일 09:00–18:00 (주말·공휴일 휴무)<br>
+      <button type="button" class="btn btn-accent" style="margin-top:12px;padding:9px 16px;font-size:14px" onclick="openInquiry()">온라인 문의하기</button><br><br>
       © 재단법인 서울현대교육재단
     </div>
   </div>
@@ -236,6 +263,11 @@
 <div class="modal" id="modal">
   <div class="m-box" id="mbox"></div>
 </div>
+
+<button class="fab" onclick="openInquiry()" aria-label="문의하기">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  문의하기
+</button>
 
 <div class="toast" id="toast"></div>
 
@@ -355,6 +387,107 @@ function submitOrder(e){
     </div>`;
   cart = {}; renderCart();
 }
+
+/* ───────── 고객 문의 ─────────
+   지금은 UI만 동작합니다. 실제 발송은 sendInquiry()를 연결하세요.
+   - 문의 내용 → 재단 담당자 이메일로 전달
+   - 접수 완료 → 고객 이메일로 안내메일 발송 */
+const INQ_TYPES = ["수강·과정 문의","국비지원(내일배움카드) 문의","결제·환불 문의","단체·기업 교육 문의","기타"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function openInquiry(productName){
+  document.getElementById("drawer").classList.remove("show");
+  document.getElementById("mbox").innerHTML = `
+    <h3>온라인 문의</h3>
+    <p class="sub">문의를 남겨 주시면 담당자가 확인 후 이메일 또는 전화로 답변드립니다.</p>
+    <form id="inqForm" novalidate onsubmit="submitInquiry(event)">
+      <div class="row2">
+        <div class="field"><label>이름<span class="req">*</span></label>
+          <input name="name" required maxlength="30" placeholder="홍길동"><div class="err">이름을 입력해 주세요.</div></div>
+        <div class="field"><label>연락처<span class="req">*</span></label>
+          <input name="phone" type="tel" required placeholder="010-0000-0000" pattern="^0\\d{1,2}-?\\d{3,4}-?\\d{4}$"><div class="err">연락처를 정확히 입력해 주세요.</div></div>
+      </div>
+      <div class="field"><label>이메일<span class="req">*</span></label>
+        <input name="email" type="email" required placeholder="you@example.com"><div class="err">올바른 이메일 주소를 입력해 주세요.</div>
+        <div class="hint">접수 안내메일과 답변이 이 주소로 발송됩니다.</div></div>
+      <div class="row2">
+        <div class="field"><label>문의 유형<span class="req">*</span></label>
+          <select name="type" required><option value="">선택하세요</option>${INQ_TYPES.map(t=>`<option>${t}</option>`).join("")}</select>
+          <div class="err">문의 유형을 선택해 주세요.</div></div>
+        <div class="field"><label>관심 과정</label>
+          <select name="product"><option value="">선택 안 함</option>${PRODUCTS.map(p=>`<option ${p.name===productName?'selected':''}>${esc(p.name)}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label>제목<span class="req">*</span></label>
+        <input name="subject" required maxlength="60" placeholder="문의 제목을 입력해 주세요"><div class="err">제목을 입력해 주세요.</div></div>
+      <div class="field"><label>문의 내용<span class="req">*</span></label>
+        <textarea name="message" required minlength="10" maxlength="1000" placeholder="궁금하신 내용을 자세히 적어 주세요 (10자 이상)" oninput="document.getElementById('cnt').textContent=this.value.length"></textarea>
+        <div class="counter"><span id="cnt">0</span> / 1000</div>
+        <div class="err">문의 내용을 10자 이상 입력해 주세요.</div></div>
+      <div class="field"><label>희망 연락 방법</label>
+        <select name="contact"><option>이메일</option><option>전화</option><option>상관없음</option></select></div>
+      <div class="field agree"><input type="checkbox" name="agree" id="inqAgree" required>
+        <label for="inqAgree" style="margin:0;font-weight:400">[필수] 개인정보 수집·이용에 동의합니다. (항목: 이름·연락처·이메일 / 목적: 문의 답변 / 보유기간: 답변 완료 후 <span class="ph">0년</span>)</label></div>
+      <div class="mail-note">✉️ 접수가 완료되면 입력하신 이메일로 접수 안내메일이 발송됩니다.</div>
+      <div class="m-actions">
+        <button type="button" class="btn btn-line" onclick="closeAll()">취소</button>
+        <button type="submit" class="btn btn-accent" id="inqSubmit" style="flex:1">문의 접수하기</button>
+      </div>
+    </form>`;
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("overlay").classList.add("show");
+  setTimeout(()=>document.querySelector('#inqForm [name=name]').focus(), 50);
+}
+
+function validateInquiry(form){
+  let ok = true;
+  form.querySelectorAll(".field").forEach(f=>{
+    const el = f.querySelector("input,select,textarea");
+    if(!el) return;
+    const bad = !el.checkValidity();
+    f.classList.toggle("invalid", bad && el.type!=="checkbox");
+    if(bad) ok = false;
+  });
+  if(!form.agree.checked){ toast("개인정보 수집·이용에 동의해 주세요"); ok = false; }
+  return ok;
+}
+
+// TODO: 이메일 발송 연동 시 이 함수만 교체하세요. (예: 서버 API, Formspree, EmailJS, Resend 등)
+// 성공 시 { id: 접수번호 } 를 돌려주면 됩니다.
+async function sendInquiry(data){
+  await new Promise(r=>setTimeout(r, 700)); // 시안: 전송하는 척만 합니다
+  const d = new Date(), p = n=>String(n).padStart(2,"0");
+  return { id: `Q${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${String(Math.floor(Math.random()*9000)+1000)}` };
+}
+
+async function submitInquiry(e){
+  e.preventDefault();
+  const form = e.target;
+  if(!validateInquiry(form)){ form.querySelector(".invalid input,.invalid select,.invalid textarea")?.focus(); return; }
+  const data = Object.fromEntries(new FormData(form).entries());
+  const btn = document.getElementById("inqSubmit");
+  btn.disabled = true; btn.textContent = "접수 중…";
+  try{
+    const res = await sendInquiry(data);
+    document.getElementById("mbox").innerHTML = `
+      <div class="done">
+        <div class="big">✓</div>
+        <h3>문의가 접수되었습니다</h3>
+        <p class="sub" style="margin-top:8px"><b>${esc(data.email)}</b> 주소로 접수 안내메일을 보내드렸습니다.<br>담당자가 영업일 기준 1–2일 안에 답변드립니다.</p>
+        <div class="receipt">
+          <div><span>접수번호</span><b>${esc(res.id)}</b></div>
+          <div><span>문의 유형</span><b>${esc(data.type)}</b></div>
+          <div><span>제목</span><b>${esc(data.subject)}</b></div>
+        </div>
+        <p class="hint" style="margin-bottom:14px">※ 시안 화면입니다. 현재는 실제로 전송·발송되지 않습니다.</p>
+        <button class="btn btn-accent" onclick="closeAll()">확인</button>
+      </div>`;
+  }catch(err){
+    btn.disabled = false; btn.textContent = "문의 접수하기";
+    toast("접수 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요");
+  }
+}
+
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeAll(); });
 
 let tt;
 function toast(msg){
