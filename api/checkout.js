@@ -47,6 +47,7 @@ module.exports = async function handler(req, res) {
   try {
     const session = await stripe("POST", "/checkout/sessions", {
       mode: "payment",
+      managed_payments: { enabled: false },
       locale: "ko",
       client_reference_id: orderId,
       success_url: `${origin}/success.html?session_id={CHECKOUT_SESSION_ID}`,
