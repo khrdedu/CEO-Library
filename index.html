@@ -427,6 +427,7 @@ function openInquiry(productName){
         <select name="contact"><option>이메일</option><option>전화</option><option>상관없음</option></select></div>
       <div class="field agree"><input type="checkbox" name="agree" id="inqAgree" required>
         <label for="inqAgree" style="margin:0;font-weight:400">[필수] 개인정보 수집·이용에 동의합니다. (항목: 이름·연락처·이메일 / 목적: 문의 답변 / 보유기간: 답변 완료 후 <span class="ph">0년</span>)</label></div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="mail-note">✉️ 접수가 완료되면 입력하신 이메일로 접수 안내메일이 발송됩니다.</div>
       <div class="m-actions">
         <button type="button" class="btn btn-line" onclick="closeAll()">취소</button>
@@ -451,12 +452,17 @@ function validateInquiry(form){
   return ok;
 }
 
-// TODO: 이메일 발송 연동 시 이 함수만 교체하세요. (예: 서버 API, Formspree, EmailJS, Resend 등)
-// 성공 시 { id: 접수번호 } 를 돌려주면 됩니다.
+// 서버(/api/inquiry)가 Resend로 담당자 메일과 고객 접수 안내메일을 보냅니다.
+// 성공 시 { ok:true, id:접수번호, confirmSent:안내메일 발송 여부 }
 async function sendInquiry(data){
-  await new Promise(r=>setTimeout(r, 700)); // 시안: 전송하는 척만 합니다
-  const d = new Date(), p = n=>String(n).padStart(2,"0");
-  return { id: `Q${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${String(Math.floor(Math.random()*9000)+1000)}` };
+  const r = await fetch("/api/inquiry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  const res = await r.json().catch(()=>({}));
+  if(!r.ok || !res.ok) throw new Error(res.message || "접수 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+  return res;
 }
 
 async function submitInquiry(e){
@@ -472,18 +478,20 @@ async function submitInquiry(e){
       <div class="done">
         <div class="big">✓</div>
         <h3>문의가 접수되었습니다</h3>
-        <p class="sub" style="margin-top:8px"><b>${esc(data.email)}</b> 주소로 접수 안내메일을 보내드렸습니다.<br>담당자가 영업일 기준 1–2일 안에 답변드립니다.</p>
+        <p class="sub" style="margin-top:8px">${res.confirmSent
+          ? `<b>${esc(data.email)}</b> 주소로 접수 안내메일을 보내드렸습니다.`
+          : `접수는 완료되었지만 안내메일 발송에 실패했습니다. 이메일 주소를 확인해 주세요.`}<br>담당자가 영업일 기준 1–2일 안에 답변드립니다.</p>
         <div class="receipt">
           <div><span>접수번호</span><b>${esc(res.id)}</b></div>
           <div><span>문의 유형</span><b>${esc(data.type)}</b></div>
           <div><span>제목</span><b>${esc(data.subject)}</b></div>
         </div>
-        <p class="hint" style="margin-bottom:14px">※ 시안 화면입니다. 현재는 실제로 전송·발송되지 않습니다.</p>
+        <p class="hint" style="margin-bottom:14px">메일이 보이지 않으면 스팸함도 확인해 주세요.</p>
         <button class="btn btn-accent" onclick="closeAll()">확인</button>
       </div>`;
   }catch(err){
     btn.disabled = false; btn.textContent = "문의 접수하기";
-    toast("접수 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요");
+    toast(err.message || "접수 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요");
   }
 }
 

@@ -17,3 +17,18 @@ HTML 파일 하나(`index.html`)로 이루어져 있으며 별도 설치 없이 
 
 ## GitHub Pages로 공개하기
 저장소 Settings → Pages → Branch를 `main` / `root`로 지정하면 `index.html`이 웹사이트로 공개됩니다.
+
+## 문의 메일 (Resend)
+`api/inquiry.js`(Vercel 서버리스 함수)가 문의를 받아 Resend로 두 통의 메일을 보냅니다.
+1. 담당자에게 문의 내용 (답장하면 고객에게 바로 회신)
+2. 고객에게 접수 안내메일 (접수번호 포함)
+
+Vercel → Settings → Environment Variables에 아래 3개를 등록해야 동작합니다.
+
+| 이름 | 예시 | 설명 |
+|---|---|---|
+| `RESEND_API_KEY` | `re_...` | Resend API 키 (Sending access) |
+| `INQUIRY_TO` | `staff@example.com` | 문의를 받을 주소 (여러 개면 쉼표) |
+| `INQUIRY_FROM` | `서울현대교육재단 <noreply@khrd.ai.kr>` | Resend에서 인증된 도메인 주소 |
+
+환경변수가 없으면 폼은 "준비 중" 안내를 보여 주고 메일은 보내지 않습니다.
