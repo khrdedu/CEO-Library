@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울현대교육재단 온라인 스토어 (시안)</title>
+<style>
+  :root{
+    --navy:#14325c; --navy-2:#1f4a85; --accent:#e8a33d; --bg:#f6f7fa;
+    --ink:#1b1f27; --muted:#5f6878; --line:#e2e5ec; --white:#fff; --ok:#2f8a57;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+  .notice{background:#fff4dc;color:#7a5410;font-size:13px;text-align:center;padding:8px 12px;border-bottom:1px solid #f0dcae}
+
+  header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--navy)}
+  .brand .mark{width:36px;height:36px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:15px}
+  .brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .menu{display:flex;gap:24px;font-size:15px;font-weight:600;color:#39404d}
+  .menu a:hover{color:var(--navy-2)}
+  .cart-btn{position:relative;background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px}
+  .cart-btn .badge{position:absolute;top:-7px;right:-7px;background:var(--accent);color:#1b1f27;border-radius:999px;font-size:11px;font-weight:800;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+
+  .hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:72px 0 64px}
+  .hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+  .hero .eyebrow{display:inline-block;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:999px;font-size:13px;margin-bottom:16px}
+  .hero h1{font-size:40px;line-height:1.25;font-weight:800;margin-bottom:16px;letter-spacing:-.02em}
+  .hero p{font-size:17px;opacity:.88;margin-bottom:28px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{padding:13px 22px;border-radius:10px;font-weight:700;font-size:15px;display:inline-block}
+  .btn-accent{background:var(--accent);color:#1b1f27}
+  .btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:20px}
+  .stat b{display:block;font-size:26px;font-weight:800}
+  .stat span{font-size:13px;opacity:.8}
+
+  section{padding:64px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px;gap:16px;flex-wrap:wrap}
+  .sec-head h2{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .sec-head p{color:var(--muted);font-size:15px}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{background:var(--white);border:1px solid var(--line);color:#39404d;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600}
+  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(20,50,92,.1)}
+  .thumb{height:140px;display:grid;place-items:center;font-size:44px;position:relative}
+  .thumb .cat{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--navy)}
+  .body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1}
+  .body h3{font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.4}
+  .body .desc{font-size:14px;color:var(--muted);margin-bottom:14px;flex:1}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{font-size:12px;background:#eef2f8;color:#3b4b66;padding:3px 9px;border-radius:6px}
+  .price-row{display:flex;justify-content:space-between;align-items:center}
+  .price{font-size:19px;font-weight:800;color:var(--navy)}
+  .price small{font-size:12px;font-weight:500;color:var(--muted);display:block}
+  .add{background:var(--navy);color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600}
+  .add:hover{background:var(--navy-2)}
+
+  .why{background:var(--white)}
+  .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .why-item{border:1px solid var(--line);border-radius:14px;padding:22px}
+  .why-item .ico{font-size:28px;margin-bottom:10px}
+  .why-item h4{font-size:16px;margin-bottom:6px}
+  .why-item p{font-size:14px;color:var(--muted)}
+
+  .faq details{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+  .faq summary{font-weight:700;cursor:pointer}
+  .faq details p{margin-top:10px;color:var(--muted);font-size:14px}
+
+  footer{background:#0f1d33;color:#b7c0cf;padding:40px 0;font-size:13px}
+  footer .f-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:30px}
+  footer b{color:#fff}
+  .ph{background:#fff4dc;color:#7a5410;padding:0 4px;border-radius:3px}
+
+  /* Drawer */
+  .overlay{position:fixed;inset:0;background:rgba(10,20,35,.45);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--white);z-index:50;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+  .drawer.show{transform:none}
+  .d-head{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+  .d-head h3{font-size:18px}
+  .x{background:none;font-size:22px;color:var(--muted)}
+  .d-body{flex:1;overflow:auto;padding:16px 20px}
+  .line{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .line .n{font-weight:600;font-size:14px}
+  .line .p{font-size:13px;color:var(--muted)}
+  .qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .qty button{width:26px;height:26px;border-radius:6px;background:#eef2f8;font-weight:700}
+  .rm{background:none;color:#b3412f;font-size:13px}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  .d-foot{padding:20px;border-top:1px solid var(--line)}
+  .total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-bottom:14px}
+  .full{width:100%;text-align:center}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;display:grid;place-items:center;z-index:60;opacity:0;pointer-events:none;transition:.2s;padding:20px}
+  .modal.show{opacity:1;pointer-events:auto}
+  .m-box{background:#fff;border-radius:16px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:28px}
+  .m-box h3{font-size:20px;margin-bottom:6px}
+  .m-box .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px}
+  textarea{min-height:80px;resize:vertical}
+  .agree{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:14px}
+  .agree input{width:auto;margin-top:3px}
+  .m-actions{display:flex;gap:10px;margin-top:20px}
+  .btn-line{background:#eef2f8;color:#39404d}
+  .done{text-align:center;padding:10px 0}
+  .done .big{font-size:46px;color:var(--ok)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:70}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero h1{font-size:30px}
+    .menu{display:none}
+    .why-grid{grid-template-columns:1fr 1fr}
+    footer .f-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="notice">※ 시안 페이지입니다. 노란색 표시 항목(가격·주소·사업자 정보 등)은 재단의 실제 정보로 바꿔 주세요.</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand">
+      <div class="mark">SH</div>
+      <div>(재)서울현대교육재단<small>ONLINE STORE</small></div>
+    </a>
+    <nav class="menu">
+      <a href="#products">교육상품</a>
+      <a href="#why">재단소개</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#contact">고객센터</a>
+    </nav>
+    <button class="cart-btn" onclick="openCart()">장바구니 <span class="badge" id="badge">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">1990년 설립 · 직업능력개발 교육재단</span>
+      <h1>배움이 일이 되는 곳,<br>서울현대교육재단 온라인 스토어</h1>
+      <p>국비지원 과정부터 해외취업 연수, 창업 과정, 학위 과정까지 필요한 교육을 온라인으로 바로 신청하세요.</p>
+      <div class="cta">
+        <a href="#products" class="btn btn-accent">교육상품 보기</a>
+        <a href="#contact" class="btn btn-ghost">상담 신청</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>1990</b><span>재단 설립</span></div>
+      <div class="stat"><b>4개</b><span>교육 분야</span></div>
+      <div class="stat"><b>국비</b><span>고용노동부 지원 과정</span></div>
+      <div class="stat"><b>1:1</b><span>취업·진로 상담</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>교육상품</h2>
+        <p>분야를 선택해 원하는 과정을 찾아보세요.</p>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>왜 서울현대교육재단인가요?</h2><p>오랜 기간 직업교육을 이어 온 재단의 강점입니다.</p></div></div>
+    <div class="why-grid">
+      <div class="why-item"><div class="ico">🏛️</div><h4>오랜 운영 경험</h4><p>1990년 설립 이후 직업교육을 꾸준히 운영해 왔습니다.</p></div>
+      <div class="why-item"><div class="ico">💼</div><h4>국비지원 과정</h4><p>고용노동부 국비지원 과정으로 교육비 부담을 줄일 수 있습니다.</p></div>
+      <div class="why-item"><div class="ico">🌏</div><h4>해외취업 연수</h4><p>해외 취업을 목표로 하는 실무 중심 연수 과정을 운영합니다.</p></div>
+      <div class="why-item"><div class="ico">🎓</div><h4>학위 과정 연계</h4><p>2년제·4년제 학위 과정으로 학력까지 함께 쌓을 수 있습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>자주 묻는 질문</h2></div></div>
+    <details><summary>국비지원 과정은 누구나 신청할 수 있나요?</summary><p>지원 자격은 고용노동부 기준에 따라 달라집니다. 국민내일배움카드 발급 여부 등 자격 요건은 상담을 통해 확인해 드립니다.</p></details>
+    <details><summary>신청 후 결제는 어떻게 하나요?</summary><p>신청서를 접수하면 담당자가 연락해 과정 일정과 결제 방법을 안내해 드립니다. <span class="ph">실제 결제 방식(PG 연동, 계좌이체 등)에 맞게 수정하세요.</span></p></details>
+    <details><summary>환불 규정은 어떻게 되나요?</summary><p><span class="ph">재단의 환불 규정과 관련 법령(학원법·평생교육법 등) 기준을 여기에 넣으세요.</span></p></details>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap f-grid">
+    <div>
+      <b>재단법인 서울현대교육재단</b><br>
+      대표자 <span class="ph">대표자명</span> · 사업자(고유)번호 <span class="ph">000-00-00000</span><br>
+      통신판매업 신고번호 <span class="ph">제0000-서울○○-0000호</span><br>
+      주소 <span class="ph">서울특별시 ○○구 ○○로 00</span>
+    </div>
+    <div>
+      <b>고객센터</b><br>
+      전화 <span class="ph">02-000-0000</span> · 이메일 <span class="ph">help@example.org</span><br>
+      운영시간 평일 09:00–18:00 (주말·공휴일 휴무)<br><br>
+      © 재단법인 서울현대교육재단
+    </div>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<aside class="drawer" id="drawer">
+  <div class="d-head"><h3>장바구니</h3><button class="x" onclick="closeAll()">×</button></div>
+  <div class="d-body" id="cartList"></div>
+  <div class="d-foot">
+    <div class="total"><span>합계</span><span id="total">0원</span></div>
+    <button class="btn btn-accent full" onclick="openOrder()">수강 신청하기</button>
+  </div>
+</aside>
+
+<!-- Order modal -->
+<div class="modal" id="modal">
+  <div class="m-box" id="mbox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 가격은 예시입니다. 실제 수강료로 바꿔 주세요.
+const CATS = ["전체","국비지원","해외취업연수","창업","학위과정"];
+const PRODUCTS = [
+  {id:1,cat:"국비지원",icon:"💻",bg:"#e6eefb",name:"IT·사무 실무 국비지원 과정",desc:"내일배움카드로 신청할 수 있는 실무 중심 과정입니다.",tags:["내일배움카드","온·오프라인"],price:0,note:"자부담금 상담 후 안내"},
+  {id:2,cat:"국비지원",icon:"🍳",bg:"#fdf0e1",name:"조리·외식 실무 국비지원 과정",desc:"현장 실습과 자격 취득 준비를 함께하는 과정입니다.",tags:["실습 중심","자격 대비"],price:0,note:"자부담금 상담 후 안내"},
+  {id:3,cat:"해외취업연수",icon:"✈️",bg:"#e5f4ee",name:"해외취업 연수 과정",desc:"어학·직무·현지 취업 준비를 한 과정으로 묶었습니다.",tags:["어학","직무 연수"],price:1200000,note:"예시 가격"},
+  {id:4,cat:"해외취업연수",icon:"🗣️",bg:"#eef0fb",name:"해외취업 면접·이력서 클리닉",desc:"영문 이력서와 화상 면접을 1:1로 준비합니다.",tags:["1:1 코칭","4주"],price:290000,note:"예시 가격"},
+  {id:5,cat:"창업",icon:"🚀",bg:"#fbeaea",name:"소자본 창업 실무 과정",desc:"사업계획서 작성부터 운영까지 창업 전 과정을 다룹니다.",tags:["사업계획서","멘토링"],price:450000,note:"예시 가격"},
+  {id:6,cat:"창업",icon:"🏪",bg:"#f3eefb",name:"외식 창업 집중 과정",desc:"메뉴 개발, 원가 계산, 매장 운영을 실습합니다.",tags:["메뉴 개발","원가 관리"],price:680000,note:"예시 가격"},
+  {id:7,cat:"학위과정",icon:"🎓",bg:"#e8f1f8",name:"2년제 학위 과정 (전문학사)",desc:"일하면서도 전문학사 학위를 준비할 수 있습니다.",tags:["학점은행","전문학사"],price:0,note:"학기별 등록금 상담"},
+  {id:8,cat:"학위과정",icon:"📘",bg:"#f1f6e6",name:"4년제 학위 과정 (학사)",desc:"단계별 학점 설계로 학사 학위를 준비합니다.",tags:["학점은행","학사"],price:0,note:"학기별 등록금 상담"}
+];
+
+let cat = "전체";
+let cart = {}; // id -> qty (페이지 안에서만 유지)
+
+const won = n => n.toLocaleString("ko-KR") + "원";
+const priceLabel = p => p.price > 0 ? won(p.price) : "상담 후 안내";
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = CATS.map(c =>
+    `<button class="tab ${c===cat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+function setCat(c){ cat=c; renderTabs(); renderGrid(); }
+
+function renderGrid(){
+  const list = PRODUCTS.filter(p => cat==="전체" || p.cat===cat);
+  document.getElementById("grid").innerHTML = list.map(p => `
+    <article class="card">
+      <div class="thumb" style="background:${p.bg}"><span class="cat">${p.cat}</span>${p.icon}</div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="meta">${p.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+        <div class="price-row">
+          <div class="price">${priceLabel(p)}<small>${p.note}</small></div>
+          <button class="add" onclick="addCart(${p.id})">담기</button>
+        </div>
+      </div>
+    </article>`).join("");
+}
+
+function addCart(id){
+  cart[id] = (cart[id]||0) + 1;
+  renderCart(); toast("장바구니에 담았습니다");
+}
+function changeQty(id,d){
+  cart[id] = (cart[id]||0) + d;
+  if(cart[id] <= 0) delete cart[id];
+  renderCart();
+}
+function removeItem(id){ delete cart[id]; renderCart(); }
+
+function cartItems(){ return Object.entries(cart).map(([id,q]) => ({...PRODUCTS.find(p=>p.id==id), qty:q})); }
+
+function renderCart(){
+  const items = cartItems();
+  const count = items.reduce((s,i)=>s+i.qty,0);
+  document.getElementById("badge").textContent = count;
+  const total = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const hasConsult = items.some(i=>i.price===0);
+  document.getElementById("total").textContent = won(total) + (hasConsult ? " + 상담" : "");
+  document.getElementById("cartList").innerHTML = items.length ? items.map(i => `
+    <div class="line">
+      <div>
+        <div class="n">${i.name}</div>
+        <div class="p">${priceLabel(i)}</div>
+        <div class="qty"><button onclick="changeQty(${i.id},-1)">−</button><span>${i.qty}</span><button onclick="changeQty(${i.id},1)">+</button></div>
+      </div>
+      <button class="rm" onclick="removeItem(${i.id})">삭제</button>
+    </div>`).join("") : `<div class="empty">장바구니가 비어 있습니다.</div>`;
+}
+
+function openCart(){ document.getElementById("overlay").classList.add("show"); document.getElementById("drawer").classList.add("show"); }
+function closeAll(){
+  ["overlay","drawer","modal"].forEach(id=>document.getElementById(id).classList.remove("show"));
+}
+
+function openOrder(){
+  const items = cartItems();
+  if(!items.length){ toast("먼저 교육상품을 담아 주세요"); return; }
+  document.getElementById("drawer").classList.remove("show");
+  document.getElementById("mbox").innerHTML = `
+    <h3>수강 신청서</h3>
+    <p class="sub">신청서를 보내면 담당자가 일정·결제 방법을 안내해 드립니다. 이 화면에서는 결제 정보를 받지 않습니다.</p>
+    <form onsubmit="submitOrder(event)">
+      <label>이름</label><input required name="name" placeholder="홍길동">
+      <label>연락처</label><input required name="phone" type="tel" placeholder="010-0000-0000">
+      <label>이메일</label><input name="email" type="email" placeholder="you@example.com">
+      <label>희망 상담 시간</label>
+      <select name="time"><option>평일 오전</option><option>평일 오후</option><option>상관없음</option></select>
+      <label>문의 사항</label><textarea name="memo" placeholder="내일배움카드 보유 여부, 희망 시작일 등"></textarea>
+      <div class="agree"><input type="checkbox" required id="ag"><label for="ag" style="margin:0;font-weight:400">개인정보 수집·이용(상담 목적, 상담 완료 후 파기)에 동의합니다.</label></div>
+      <div class="m-actions">
+        <button type="button" class="btn btn-line" onclick="closeAll()">취소</button>
+        <button type="submit" class="btn btn-accent" style="flex:1">신청서 보내기</button>
+      </div>
+    </form>`;
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("overlay").classList.add("show");
+}
+
+function submitOrder(e){
+  e.preventDefault();
+  // TODO: 실제 운영 시 재단 서버·이메일·CRM 등 접수처로 전송하도록 연결하세요.
+  const name = new FormData(e.target).get("name");
+  document.getElementById("mbox").innerHTML = `
+    <div class="done">
+      <div class="big">✓</div>
+      <h3>${name.replace(/[<>&]/g,"")}님, 신청서가 접수되었습니다</h3>
+      <p class="sub" style="margin-top:8px">담당자가 영업일 기준 1–2일 안에 연락드립니다. (시안: 실제 전송은 되지 않습니다)</p>
+      <button class="btn btn-accent" onclick="closeAll()">확인</button>
+    </div>`;
+  cart = {}; renderCart();
+}
+
+let tt;
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),1600);
+}
+
+renderTabs(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
