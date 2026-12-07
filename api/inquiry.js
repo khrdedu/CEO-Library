@@ -3,8 +3,9 @@
 //
 // 필요한 환경변수 (Vercel → Project → Settings → Environment Variables)
 //   RESEND_API_KEY  : Resend API 키 (re_로 시작, "Sending access" 권한이면 충분)
-//   INQUIRY_TO      : 문의를 받을 담당자 이메일 (여러 명이면 쉼표로 구분)
-//   INQUIRY_FROM    : 보내는 사람. Resend에서 인증한 도메인이어야 함
+//   COMPLIAINT_TO   : 문의를 받을 담당자 이메일 (여러 명이면 쉼표로 구분)
+//                     ※ 철자 수정 시 COMPLAINT_TO 로 바꿔도 동작합니다
+//   COMPLAINT_FROM  : 보내는 사람(응답 메일 발신 주소). Resend에서 인증한 도메인이어야 함
 //                     예) 서울현대교육재단 <noreply@khrd.ai.kr>
 
 const crypto = require("crypto");
@@ -177,9 +178,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, message: "허용되지 않은 요청입니다." });
   }
 
-  const { RESEND_API_KEY, INQUIRY_TO, INQUIRY_FROM } = process.env;
+  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const INQUIRY_TO = process.env.COMPLIAINT_TO || process.env.COMPLAINT_TO;
+  const INQUIRY_FROM = process.env.COMPLAINT_FROM;
   if (!RESEND_API_KEY || !INQUIRY_TO || !INQUIRY_FROM) {
-    console.error("[inquiry] 환경변수(RESEND_API_KEY, INQUIRY_TO, INQUIRY_FROM)가 설정되지 않았습니다.");
+    console.error("[inquiry] 환경변수(RESEND_API_KEY, COMPLIAINT_TO, COMPLAINT_FROM)가 설정되지 않았습니다.");
     return res.status(503).json({ ok: false, message: "문의 접수 기능을 준비 중입니다. 잠시 후 다시 시도해 주세요." });
   }
 

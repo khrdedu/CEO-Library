@@ -28,7 +28,7 @@ Vercel → Settings → Environment Variables에 아래 3개를 등록해야 동
 | 이름 | 예시 | 설명 |
 |---|---|---|
 | `RESEND_API_KEY` | `re_...` | Resend API 키 (Sending access) |
-| `INQUIRY_TO` | `staff@example.com` | 문의를 받을 주소 (여러 개면 쉼표) |
-| `INQUIRY_FROM` | `서울현대교육재단 <noreply@khrd.ai.kr>` | Resend에서 인증된 도메인 주소 |
+| `COMPLIAINT_TO` | `owner@khrd.ai.kr` | 문의를 받을 주소 (여러 개면 쉼표, `COMPLAINT_TO`도 인식) |
+| `COMPLAINT_FROM` | `서울현대교육재단 <noreply@khrd.ai.kr>` | 응답 메일 발신 주소 (Resend에서 인증된 도메인) |
 
 환경변수가 없으면 폼은 "준비 중" 안내를 보여 주고 메일은 보내지 않습니다.
