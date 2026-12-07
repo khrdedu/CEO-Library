@@ -32,3 +32,17 @@ Vercel → Settings → Environment Variables에 아래 3개를 등록해야 동
 | `COMPLAINT_FROM` | `서울현대교육재단 <noreply@khrd.ai.kr>` | 응답 메일 발신 주소 (Resend에서 인증된 도메인) |
 
 환경변수가 없으면 폼은 "준비 중" 안내를 보여 주고 메일은 보내지 않습니다.
+
+## 카드 결제 (Stripe 테스트 모드)
+장바구니의 **카드로 결제하기** → `api/checkout.js`가 Stripe 결제 페이지(Checkout)를 만들고 이동 → 결제 후 `success.html`에서 결과 표시.
+
+- 가격은 `api/_catalog.js`가 기준입니다. 화면 가격을 바꾸면 이 파일도 같이 바꿔 주세요. (가격 0원 = 상담 상품, 결제 제외)
+- 안전장치: `STRIPE_SECRET_KEY`가 테스트 키(`sk_test_`)일 때만 동작합니다. 실결제 키를 넣으면 결제가 열리지 않습니다.
+- `api/stripe-webhook.js`(선택): 결제 완료 시 담당자(`COMPLIAINT_TO`)에게 Resend로 알림 메일을 보냅니다.
+
+| 환경변수 | 예시 | 필수 |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | `sk_test_...` | 필수 |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | 결제 완료 알림 메일을 받을 때만 |
+
+테스트 카드: `4242 4242 4242 4242`, 만료일은 미래 날짜, CVC는 아무 3자리.
